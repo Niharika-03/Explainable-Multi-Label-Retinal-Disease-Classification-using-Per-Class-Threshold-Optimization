@@ -1,0 +1,1265 @@
+{% extends "base.html" %}
+
+{% block title %}Image Analysis | RetinaAI{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   RETINAAI IMAGE ANALYSIS PAGE
+   ========================================================= */
+
+.prediction-page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 18px 50px;
+}
+
+.prediction-header {
+    margin-bottom: 24px;
+}
+
+.prediction-header .eyebrow,
+.section-eyebrow {
+    color: #009c9c;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.prediction-header h1 {
+    margin: 8px 0;
+    font-size: 2rem;
+    font-weight: 750;
+    color: #173b43;
+}
+
+.prediction-header p {
+    color: #71858a;
+    margin: 0;
+}
+
+.prediction-panel {
+    background: #ffffff;
+    border: 1px solid #dcebea;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 20px rgba(25, 75, 80, 0.045);
+}
+
+.prediction-section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.prediction-section-heading h2 {
+    color: #173b43;
+    font-size: 1.35rem;
+    font-weight: 750;
+    margin: 5px 0;
+}
+
+.prediction-section-heading p {
+    color: #71858a;
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.prediction-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.prediction-form-group {
+    margin-bottom: 18px;
+}
+
+.prediction-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #284c53;
+    font-weight: 650;
+}
+
+.prediction-form-group .form-control,
+.prediction-form-group .form-select {
+    border: 1px solid #d4e4e2;
+    border-radius: 9px;
+    padding: 11px 12px;
+}
+
+.prediction-help {
+    display: block;
+    margin-top: 7px;
+    color: #809397;
+    font-size: 0.82rem;
+}
+
+.prediction-preview {
+    display: none;
+    margin-top: 14px;
+}
+
+.prediction-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #dcebea;
+    background: #f3f8f7;
+    padding: 5px;
+}
+
+.prediction-actions {
+    margin-top: 8px;
+}
+
+.prediction-button {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 20px;
+    font-weight: 700;
+    background: #009b9b;
+    color: white;
+    transition: background 0.2s ease;
+}
+
+.prediction-button:hover {
+    background: #007f82;
+    color: white;
+}
+
+.prediction-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.prediction-button-secondary {
+    background: #eaf5f3;
+    color: #087f80;
+}
+
+.prediction-button-secondary:hover {
+    background: #d8eeeb;
+    color: #086c70;
+}
+
+.prediction-count {
+    background: #e9f7f5;
+    color: #008888;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 0.84rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.prediction-result-image {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    background: #f3f9f8;
+    border: 1px solid #e0eeeb;
+    padding: 13px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.prediction-result-image img {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.prediction-result-image strong {
+    color: #23474e;
+}
+
+.prediction-result-image p {
+    color: #7a8e91;
+    font-size: 0.85rem;
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.prediction-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.prediction-summary-card {
+    background: #eff8f6;
+    border-radius: 11px;
+    padding: 16px;
+}
+
+.prediction-summary-card strong {
+    display: block;
+    color: #008f91;
+    font-size: 1.55rem;
+    font-weight: 800;
+}
+
+.prediction-summary-card span {
+    color: #6d8589;
+    font-size: 0.85rem;
+}
+
+.prediction-table-wrap {
+    overflow-x: auto;
+}
+
+.prediction-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.prediction-table th {
+    background: #eff7f6;
+    color: #31575d;
+    font-weight: 750;
+    padding: 13px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.prediction-table td {
+    border-bottom: 1px solid #edf2f1;
+    padding: 12px 13px;
+    color: #49666b;
+}
+
+.prediction-table tr:hover td {
+    background: #fbfdfd;
+}
+
+.prediction-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 0.77rem;
+    font-weight: 750;
+}
+
+.prediction-positive {
+    color: #c64d3f;
+    background: #fff0ed;
+}
+
+.prediction-negative {
+    color: #54816e;
+    background: #edf8f0;
+}
+
+.prediction-notice {
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    background: #f0f7fa;
+    color: #58727a;
+    font-size: 0.87rem;
+}
+
+/* =========================================================
+   AUTOMATIC EXPLANATION GALLERY
+   ========================================================= */
+
+.explanation-selector-wrap {
+    max-width: 560px;
+    margin-bottom: 18px;
+}
+
+.explanation-selector-wrap label {
+    display: block;
+    color: #31565c;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.explanation-selector {
+    width: 100%;
+    border: 1px solid #b9d9d5;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #254a50;
+    padding: 12px 14px;
+    font-weight: 600;
+}
+
+.explanation-hint {
+    color: #809397;
+    font-size: 0.82rem;
+    margin-top: 7px;
+}
+
+.explanation-card {
+    border: 1px solid #d8eae7;
+    border-radius: 14px;
+    padding: 20px;
+    background: #ffffff;
+}
+
+.explanation-card[hidden] {
+    display: none !important;
+}
+
+.explanation-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.explanation-card-header h3 {
+    color: #16444b;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin: 4px 0;
+}
+
+.explanation-card-header p {
+    color: #71888c;
+    font-size: 0.87rem;
+    margin: 0;
+}
+
+.explanation-positive-badge {
+    color: #c64d3f;
+    background: #fff0ed;
+    padding: 7px 12px;
+    border-radius: 25px;
+    font-size: 0.78rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.explanation-image-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.explanation-image-box {
+    background: #f0f8f6;
+    border: 1px solid #dcebe8;
+    border-radius: 12px;
+    padding: 13px;
+    min-width: 0;
+}
+
+.explanation-image-box h4 {
+    color: #31575d;
+    font-size: 0.92rem;
+    font-weight: 750;
+    text-align: center;
+    margin: 2px 0 12px;
+}
+
+.explanation-image-box img {
+    display: block;
+    width: 100%;
+    height: 340px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.explanation-method-note {
+    margin-top: 15px;
+    padding: 12px 14px;
+    background: #f3f8fa;
+    border-radius: 9px;
+    color: #607a80;
+    font-size: 0.85rem;
+}
+
+.explanation-unavailable {
+    padding: 15px;
+    border-radius: 9px;
+    background: #fff8e9;
+    color: #876b35;
+}
+
+/* =========================================================
+   FOUR-MODEL COMPARISON
+   ========================================================= */
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.comparison-card {
+    border: 1px solid #deebe9;
+    border-radius: 12px;
+    padding: 18px;
+    background: #fbfdfd;
+}
+
+.comparison-card h3 {
+    color: #214950;
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin-bottom: 14px;
+}
+
+.comparison-count {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.comparison-count strong {
+    color: #009596;
+    font-size: 1.7rem;
+}
+
+.comparison-count span,
+.comparison-detail {
+    color: #758b8e;
+    font-size: 0.84rem;
+}
+
+.comparison-progress-track {
+    height: 9px;
+    background: #e7f0ee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.comparison-progress-bar {
+    height: 100%;
+    width: 0;
+    background: #00a0a0;
+    border-radius: 10px;
+}
+
+.comparison-card h4 {
+    color: #31575d;
+    font-size: 0.9rem;
+    font-weight: 750;
+    margin-top: 17px;
+}
+
+.top-results-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.top-results-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf2f1;
+    color: #536e72;
+    font-size: 0.84rem;
+}
+
+.compare-action-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+}
+
+.compare-action-content h2 {
+    color: #214950;
+    font-size: 1.2rem;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.compare-action-content p {
+    color: #7b8e91;
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+    .prediction-form-grid,
+    .explanation-image-grid,
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .prediction-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .prediction-section-heading,
+    .compare-action-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .explanation-image-box img {
+        height: 280px;
+    }
+
+    .prediction-panel {
+        padding: 17px;
+    }
+}
+</style>
+
+
+<div class="prediction-page">
+
+    <!-- PAGE HEADER -->
+    <section class="prediction-header">
+        <span class="eyebrow">RETINAL IMAGE ANALYSIS</span>
+        <h1>Analyze Retinal Image</h1>
+        <p>
+            Upload a retinal fundus image, select a trained model,
+            and review its multi-label predictions with visual explanations.
+        </p>
+    </section>
+
+
+    <!-- IMAGE UPLOAD AND MODEL SETTINGS -->
+    <section class="prediction-panel">
+
+        <div class="prediction-section-heading">
+            <div>
+                <span class="section-eyebrow">ANALYSIS SETTINGS</span>
+                <h2>Image and Model Settings</h2>
+                <p>Choose an image and configure the prediction.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('predict') }}"
+              enctype="multipart/form-data"
+              data-loading-form>
+
+            <div class="prediction-form-grid">
+
+                <div class="prediction-form-group">
+                    <label for="retinal_image">Retinal fundus image</label>
+
+                    <input class="form-control"
+                           type="file"
+                           id="retinal_image"
+                           name="retinal_image"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                           required>
+
+                    <small class="prediction-help">
+                        Supported formats: JPG, JPEG and PNG.
+                        Maximum size: 12 MB.
+                    </small>
+
+                    <div id="imagePreviewContainer"
+                         class="prediction-preview">
+
+                        <img id="imagePreview"
+                             src=""
+                             alt="Selected retinal image preview">
+                    </div>
+                </div>
+
+
+                <div>
+
+                    <div class="prediction-form-group">
+                        <label for="model">Select model</label>
+
+                        <select class="form-select"
+                                id="model"
+                                name="model"
+                                required>
+
+                            <option value="mobilenet_v3_bce"
+                                {% if selected_model == 'mobilenet_v3_bce' %}selected{% endif %}>
+                                MobileNetV3 – BCE
+                            </option>
+
+                            <option value="mobilenet_v3_focal"
+                                {% if selected_model == 'mobilenet_v3_focal' %}selected{% endif %}>
+                                MobileNetV3 – Focal Loss
+                            </option>
+
+                            <option value="swin_tiny_bce"
+                                {% if selected_model == 'swin_tiny_bce' %}selected{% endif %}>
+                                Swin-Tiny – BCE
+                            </option>
+
+                            <option value="swin_tiny_focal"
+                                {% if selected_model == 'swin_tiny_focal' %}selected{% endif %}>
+                                Swin-Tiny – Focal Loss
+                            </option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="prediction-form-group">
+                        <label for="threshold_method">Threshold method</label>
+
+                        <select class="form-select"
+                                id="threshold_method"
+                                name="threshold_method"
+                                required>
+
+                            <option value="tuned"
+                                {% if method == 'tuned' %}selected{% endif %}>
+                                Validation-tuned thresholds
+                            </option>
+
+                            <option value="fixed"
+                                {% if method == 'fixed' %}selected{% endif %}>
+                                Fixed threshold (0.5)
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="prediction-actions">
+                <button type="submit"
+                        class="prediction-button"
+                        id="analyzeButton">
+                    Analyze Image
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    {% if results %}
+
+    <!-- PREDICTION RESULTS -->
+    <section class="prediction-panel">
+
+        <div class="prediction-section-heading">
+
+            <div>
+                <span class="section-eyebrow">PREDICTION RESULTS</span>
+                <h2>Analysis Summary</h2>
+                <p>
+                    Model:
+                    {{ selected_model|replace('_', ' ')|title }}
+                </p>
+            </div>
+
+            <span class="prediction-count">
+                {{ positive_count }} positive predictions
+            </span>
+
+        </div>
+
+
+        {% if preview_url %}
+        <div class="prediction-result-image">
+
+            <img src="{{ preview_url }}"
+                 alt="Analyzed retinal image">
+
+            <div>
+                <strong>Analyzed retinal image</strong>
+                <p>{{ image_name }}</p>
+            </div>
+
+        </div>
+        {% endif %}
+
+
+        <!-- SUMMARY CARDS -->
+        <div class="prediction-summary-grid">
+
+            <div class="prediction-summary-card">
+                <strong>{{ results|length }}</strong>
+                <span>Labels evaluated</span>
+            </div>
+
+            <div class="prediction-summary-card">
+                <strong>{{ positive_count }}</strong>
+                <span>Positive predictions</span>
+            </div>
+
+            <div class="prediction-summary-card">
+                <strong>{{ results|length - positive_count }}</strong>
+                <span>Negative predictions</span>
+            </div>
+
+        </div>
+
+
+        <!-- COMPLETE DISEASE PREDICTION TABLE -->
+        <div class="prediction-table-wrap">
+
+            <table class="prediction-table">
+
+                <thead>
+                    <tr>
+                        <th>Disease label</th>
+                        <th>Probability</th>
+                        <th>Threshold</th>
+                        <th>Prediction</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in results %}
+
+                    <tr>
+
+                        <td>{{ item.disease }}</td>
+
+                        <td>
+                            {{ "%.4f"|format(item.probability) }}
+                        </td>
+
+                        <td>
+                            {{ "%.4f"|format(item.threshold) }}
+                        </td>
+
+                        <td>
+
+                            {% if item.positive %}
+
+                            <span class="prediction-status prediction-positive">
+                                Positive
+                            </span>
+
+                            {% else %}
+
+                            <span class="prediction-status prediction-negative">
+                                Negative
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="prediction-notice">
+            Predictions are model-generated research outputs and
+            should not be considered a medical diagnosis.
+        </div>
+
+    </section>
+
+
+    <!-- AUTOMATIC CLASS-SPECIFIC EXPLANATIONS -->
+    {% if explanations %}
+
+    <section class="prediction-panel" id="explanationSection">
+
+        <div class="prediction-section-heading">
+
+            <div>
+                <span class="section-eyebrow">MODEL EXPLAINABILITY</span>
+                <h2>Disease-Specific Visual Explanations</h2>
+                <p>
+                    Each positive prediction has its own explanation.
+                    Select a disease to view its result beside the original image.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- DISEASE SELECTOR -->
+        <div class="explanation-selector-wrap">
+
+            <label for="explanationSelector">
+                Select positive disease
+            </label>
+
+            <select id="explanationSelector"
+                    class="explanation-selector">
+
+                {% for explanation in explanations %}
+
+                <option value="{{ loop.index0 }}">
+                    {{ explanation.disease }}
+                    ({{ "%.4f"|format(explanation.probability) }})
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <div class="explanation-hint">
+                The first option is the highest-probability positive prediction.
+            </div>
+
+        </div>
+
+
+        <!-- ONE CARD PER POSITIVE DISEASE -->
+        <div id="explanationGallery">
+
+            {% for explanation in explanations %}
+
+            <div class="explanation-card"
+                 data-explanation-index="{{ loop.index0 }}"
+                 {% if not loop.first %}hidden{% endif %}>
+
+                <div class="explanation-card-header">
+
+                    <div>
+                        <span class="section-eyebrow">POSITIVE PREDICTION</span>
+
+                        <h3>{{ explanation.disease }}</h3>
+
+                        <p>
+                            Probability:
+                            <strong>
+                                {{ "%.4f"|format(explanation.probability) }}
+                            </strong>
+
+                            {% if explanation.threshold is defined %}
+                            &nbsp; | &nbsp;
+                            Threshold:
+                            <strong>
+                                {{ "%.4f"|format(explanation.threshold) }}
+                            </strong>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <span class="explanation-positive-badge">
+                        Positive
+                    </span>
+
+                </div>
+
+
+                {% if explanation.available and explanation.image %}
+
+                <div class="explanation-image-grid">
+                    
+
+
+                    <!-- MODEL EXPLANATION -->
+                    <div class="explanation-image-box">
+
+                        <h4>{{ explanation.method }}</h4>
+
+                        <img src="data:image/png;base64,{{ explanation.image }}"
+                             alt="Visual explanation for {{ explanation.disease }}">
+
+                    </div>
+
+                </div>
+
+
+                <div class="explanation-method-note">
+
+                    <strong>Explanation method:</strong>
+                    {{ explanation.method }}
+
+                    {% if selected_model.startswith('mobilenet') %}
+                    — LayerCAM for MobileNetV3.
+                    {% else %}
+                    — Occlusion Sensitivity for Swin-Tiny.
+                    {% endif %}
+
+                </div>
+
+                {% else %}
+
+                <div class="explanation-unavailable">
+                    <strong>Explanation unavailable.</strong>
+                    {{ explanation.reason or
+                       "The explanation could not be generated for this disease." }}
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% elif positive_count > 0 %}
+
+    <section class="prediction-panel">
+
+        <div class="prediction-notice">
+            Positive predictions were found, but no explanation images
+            were returned. Check the explanation-generation section in app.py.
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <section class="prediction-panel">
+
+        <div class="prediction-notice">
+            No positive disease predictions were found using the selected
+            threshold method. Therefore, no disease-specific explanations
+            have been generated.
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    {% endif %}
+
+
+    <!-- FOUR-MODEL COMPARISON RESULTS -->
+    {% if comparisons %}
+
+    <section class="prediction-panel" id="comparisonResults">
+
+        <div class="prediction-section-heading">
+
+            <div>
+                <span class="section-eyebrow">MODEL COMPARISON</span>
+                <h2>Four-Model Comparison</h2>
+                <p>
+                    Predictions for the same uploaded retinal image.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="comparison-grid">
+
+            {% for comparison in comparisons %}
+
+            <div class="comparison-card">
+
+                <h3>{{ comparison.name }}</h3>
+
+                <div class="comparison-count">
+                    <strong>{{ comparison.positive_count }}</strong>
+                    <span>positive labels</span>
+                </div>
+
+                <p class="comparison-detail">
+                    {{ comparison.negative_count }} negative labels
+                </p>
+
+
+                {% set comparison_total =
+                    comparison.positive_count + comparison.negative_count %}
+
+                {% if comparison_total > 0 %}
+                    {% set positive_percentage =
+                        (comparison.positive_count / comparison_total * 100) %}
+                {% else %}
+                    {% set positive_percentage = 0 %}
+                {% endif %}
+
+
+                <div class="comparison-progress-track">
+
+                    <div class="comparison-progress-bar"
+                         data-progress="{{ positive_percentage }}">
+                    </div>
+
+                </div>
+
+                <p class="comparison-detail">
+                    Positive label percentage:
+                    {{ "%.1f"|format(positive_percentage) }}%
+                </p>
+
+
+                <h4>Top results</h4>
+
+                <ul class="top-results-list">
+
+                    {% for item in comparison.top_results %}
+
+                    <li>
+
+                        <span>{{ item.disease }}</span>
+
+                        <strong>
+                            {{ "%.3f"|format(item.probability) }}
+                        </strong>
+
+                        {% if item.positive %}
+
+                        <span class="prediction-status prediction-positive">
+                            Positive
+                        </span>
+
+                        {% else %}
+
+                        <span class="prediction-status prediction-negative">
+                            Negative
+                        </span>
+
+                        {% endif %}
+
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- COMPARE ALL FOUR MODELS ACTION -->
+    <section class="prediction-panel">
+
+        <div class="compare-action-content">
+
+            <div>
+                <h2>Compare All Trained Models</h2>
+
+                <p>
+                    Compare predictions from MobileNetV3 and Swin-Tiny
+                    using BCE and Focal Loss.
+                </p>
+            </div>
+
+
+            <form method="POST"
+                  action="{{ url_for('compare_image') }}"
+                  data-loading-form>
+
+                <input type="hidden"
+                       name="image_name"
+                       value="{{ image_name or '' }}">
+
+                <input type="hidden"
+                       name="threshold_method"
+                       value="{{ method or 'tuned' }}">
+
+                <button type="submit"
+                        class="prediction-button prediction-button-secondary"
+                        {% if not image_name %}disabled{% endif %}>
+                    Compare Four Models
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    {% if image_name and not results and not comparisons %}
+
+    <section class="prediction-panel">
+        <p>
+            Image information is available, but no prediction results
+            were returned. Please upload the image again.
+        </p>
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =====================================================
+       IMAGE PREVIEW
+       ===================================================== */
+
+    const imageInput = document.getElementById("retinal_image");
+    const previewContainer = document.getElementById("imagePreviewContainer");
+    const previewImage = document.getElementById("imagePreview");
+
+    if (imageInput && previewContainer && previewImage) {
+
+        imageInput.addEventListener("change", function () {
+
+            const file = this.files && this.files[0];
+
+            if (!file) {
+                previewContainer.style.display = "none";
+                previewImage.removeAttribute("src");
+                return;
+            }
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert("Please select a JPG, JPEG or PNG image.");
+                this.value = "";
+                previewContainer.style.display = "none";
+                return;
+            }
+
+            const maximumSize = 12 * 1024 * 1024;
+
+            if (file.size > maximumSize) {
+                alert("The image size must be less than 12 MB.");
+                this.value = "";
+                previewContainer.style.display = "none";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                previewImage.src = event.target.result;
+                previewContainer.style.display = "block";
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+
+    /* =====================================================
+       AUTOMATIC EXPLANATION SELECTOR
+       ===================================================== */
+
+    const explanationSelector =
+        document.getElementById("explanationSelector");
+
+    const explanationCards =
+        document.querySelectorAll("[data-explanation-index]");
+
+
+    function showSelectedExplanation() {
+
+        if (!explanationSelector || !explanationCards.length) {
+            return;
+        }
+
+        const selectedIndex = explanationSelector.value;
+
+        explanationCards.forEach(function (card) {
+
+            const cardIndex = card.getAttribute(
+                "data-explanation-index"
+            );
+
+            card.hidden = cardIndex !== selectedIndex;
+
+        });
+    }
+
+
+    if (explanationSelector) {
+
+        explanationSelector.addEventListener(
+            "change",
+            showSelectedExplanation
+        );
+
+        /* First explanation is the highest-probability positive. */
+        explanationSelector.selectedIndex = 0;
+
+        showSelectedExplanation();
+    }
+
+
+    /* =====================================================
+       COMPARISON PROGRESS BARS
+       ===================================================== */
+
+    const progressBars = document.querySelectorAll(
+        ".comparison-progress-bar"
+    );
+
+    progressBars.forEach(function (bar) {
+
+        const percentage = Number(
+            bar.getAttribute("data-progress")
+        );
+
+        const safePercentage = Math.min(
+            100,
+            Math.max(0, percentage || 0)
+        );
+
+        bar.style.width = safePercentage + "%";
+
+    });
+
+
+    /* =====================================================
+       LOADING STATE FOR FORMS
+       ===================================================== */
+
+    const loadingForms = document.querySelectorAll(
+        "form[data-loading-form]"
+    );
+
+    loadingForms.forEach(function (form) {
+
+        form.addEventListener("submit", function () {
+
+            const submitButton = form.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (submitButton) {
+
+                submitButton.disabled = true;
+
+                if (submitButton.id === "analyzeButton") {
+                    submitButton.textContent = "Analyzing image...";
+                } else {
+                    submitButton.textContent = "Please wait...";
+                }
+            }
+
+        });
+    });
+
+
+});
+</script>
+
+{% endblock %}

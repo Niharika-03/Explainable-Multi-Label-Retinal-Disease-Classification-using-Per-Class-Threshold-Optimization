@@ -1,0 +1,850 @@
+
+{% extends "base.html" %}
+
+{% block title %}RetinaAI | Retinal Disease Research{% endblock %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================
+   RETINAAI HOME PAGE
+   Full-width layout | Teal and white theme
+========================================== */
+
+
+/* Main page */
+.home-page {
+    --teal: #07877f;
+    --teal-dark: #075e59;
+    --teal-light: #eaf5f3;
+    --text: #24504c;
+    --muted: #718783;
+    --border: #dceae7;
+    --white: #ffffff;
+
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 20px 0 45px;
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.home-page * {
+    box-sizing: border-box;
+}
+
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page h4 {
+    font-family: "Inter", Arial, Helvetica, sans-serif;
+    letter-spacing: -0.45px;
+}
+
+/* All sections use available width */
+.home-container {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.home-hero {
+    min-height: 340px;
+    padding: 42px 5%;
+    display: grid;
+    grid-template-columns: 1.45fr 0.55fr;
+    align-items: center;
+    gap: 55px;
+
+    background: linear-gradient(110deg, #ffffff 0%, #f5fbf9 65%, #e8f6f2 100%);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+}
+
+.hero-eyebrow,
+.section-eyebrow {
+    font-family: "Inter", Arial, Helvetica, sans-serif;
+    color: var(--teal-dark);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.hero-title {
+    max-width: 750px;
+    margin: 17px 0;
+    font-size: clamp(30px, 2.7vw, 41px);
+    line-height: 1.2;
+    font-weight: 750;
+    color: #174b46;
+}
+
+.hero-title span {
+    color: var(--teal);
+}
+
+.hero-description {
+    max-width: 800px;
+    margin-bottom: 22px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.hero-actions,
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.home-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.home-btn-primary {
+    color: #ffffff;
+    background: var(--teal);
+    border: 1px solid var(--teal);
+}
+
+.home-btn-primary:hover {
+    color: #ffffff;
+    background: var(--teal-dark);
+    transform: translateY(-2px);
+}
+
+.home-btn-secondary {
+    color: var(--teal-dark);
+    background: #ffffff;
+    border: 1px solid #a9d5cd;
+}
+
+.home-btn-secondary:hover {
+    color: var(--teal-dark);
+    background: var(--teal-light);
+}
+
+.hero-note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.hero-note i {
+    margin-right: 6px;
+    color: var(--teal);
+}
+
+/* Hero visual */
+.hero-visual {
+    min-height: 255px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #ffffff;
+    background: linear-gradient(145deg, #0b7770, #07534e);
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-visual::before,
+.hero-visual::after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: -65px;
+    top: -75px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+}
+
+.hero-visual::after {
+    width: 150px;
+    height: 150px;
+    right: -35px;
+    top: -45px;
+}
+
+.visual-label {
+    z-index: 1;
+    color: #bce8df;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.visual-center {
+    z-index: 1;
+    text-align: center;
+}
+
+.visual-center i {
+    color: #a6e8db;
+    font-size: 43px;
+}
+
+.visual-center h3 {
+    margin: 8px 0 3px;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.visual-center p {
+    margin: 0;
+    color: #d3f0e9;
+    font-size: 12px;
+}
+
+.visual-bottom {
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #d3f0e9;
+    font-size: 11px;
+}
+
+/* ==========================================
+   SECTION HEADINGS
+========================================== */
+
+.home-section {
+    margin-top: 38px;
+}
+
+.section-heading {
+    margin-bottom: 19px;
+}
+
+.section-heading h2 {
+    margin: 7px 0;
+    color: #174b46;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   DATASET
+========================================== */
+
+.dataset-section {
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.dataset-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.5fr;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.dataset-main {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--teal-dark);
+    border-radius: 12px;
+    color: #ffffff;
+}
+
+.dataset-label {
+    color: #bce8df;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.dataset-main h3 {
+    margin: 13px 0 8px;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.dataset-main p {
+    margin: 0;
+    color: #e0f2ee;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.dataset-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.dataset-stat {
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.dataset-stat span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dataset-stat strong {
+    margin-top: 6px;
+    color: #17645d;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.dataset-note {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   MODEL CONFIGURATIONS
+========================================== */
+
+.model-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.model-card {
+    padding: 21px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+.model-card:hover {
+    border-color: #80c7bb;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(7, 80, 72, 0.06);
+}
+
+.model-number {
+    color: var(--teal);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.model-icon {
+    display: block;
+    margin: 15px 0 12px;
+    color: var(--teal);
+    font-size: 25px;
+}
+
+.model-card h3 {
+    margin-bottom: 9px;
+    color: #174b46;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.loss-tag {
+    display: inline-block;
+    padding: 5px 10px;
+    color: #087d74;
+    background: #e8f5f2;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.model-card p {
+    margin: 13px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   RESEARCH FOCUS
+========================================== */
+
+.focus-section {
+    padding: 29px;
+    background: #f1f8f6;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.focus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 19px;
+}
+
+.focus-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.focus-number {
+    flex-shrink: 0;
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.focus-card h3 {
+    margin: 0 0 5px;
+    color: #174b46;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.focus-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* ==========================================
+   FINAL CTA
+========================================== */
+
+.home-cta {
+    margin-top: 38px;
+    padding: 25px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 22px;
+    background: #eaf5f3;
+    border: 1px solid #d3e9e4;
+    border-radius: 14px;
+}
+
+.home-cta h2 {
+    margin: 7px 0 5px;
+    color: #174b46;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.home-cta p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1000px) {
+    .home-hero {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .hero-visual {
+        min-height: 220px;
+    }
+
+    .model-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+     .home-page {
+        padding-top: 12px;
+    }
+
+    .home-hero {
+        padding: 27px 21px;
+        gap: 22px;
+    }
+
+    .hero-title {
+        font-size: 30px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .home-section {
+        margin-top: 29px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .dataset-section,
+    .focus-section {
+        padding: 19px;
+    }
+
+    .dataset-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .dataset-stat {
+        padding: 14px;
+    }
+
+    .dataset-stat strong {
+        font-size: 21px;
+    }
+
+    .model-grid,
+    .focus-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-cta {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 21px;
+    }
+
+    .visual-bottom {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="home-page">
+
+    <!-- HERO SECTION -->
+    <section class="home-container home-hero">
+
+        <div>
+            <div class="hero-eyebrow">
+                RETINAL IMAGE ANALYSIS · DEEP LEARNING RESEARCH
+            </div>
+
+            <h2 class="hero-title">
+                Multi-label Retinal Disease Classification
+                <span>using Light-weight Deep Learning Models</span>
+            </h2>
+
+            <p class="hero-description">
+                RetinaAI is research project that improves multi-label retinal disease screening from fundus images. 
+                It evaluates deep learning models under severe class imbalance and fine-tunes per-class thresholds to rescue rare conditions. 
+                Built-in explainable AI visualizes model attention to ensure every prediction is clear and reliable.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('predict') }}" class="home-btn home-btn-primary">
+                    Explore Image Analysis
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+                <a href="{{ url_for('research') }}" class="home-btn home-btn-secondary">
+                    View Research
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <i class="bi bi-shield-check"></i>
+                Academic research prototype · Not for clinical diagnosis
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-label">RETINAAI · RESEARCH PLATFORM</div>
+
+            <div class="visual-center">
+                <i class="bi bi-eye"></i>
+                <h3>RetinaAI</h3>
+                <p>Multi-label Retinal Analysis</p>
+            </div>
+
+            <div class="visual-bottom">
+                <span><i class="bi bi-cpu"></i> Deep Learning</span>
+                <span><i class="bi bi-diagram-3"></i> 45 Disease Labels</span>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- DATASET SECTION -->
+    <section class="home-container home-section" id="dataset">
+
+        <div class="dataset-section">
+
+            <div class="section-heading">
+                <div class="section-eyebrow">01 / DATASET</div>
+                <p>Retinal fundus image collection used in the experiments.</p>
+            </div>
+
+            <div class="dataset-layout">
+
+                <div class="dataset-main">
+                    <div class="dataset-label">DATASET SOURCE</div>
+                    <h3>RFMiD</h3>
+                    <p>
+                        Retinal Fundus Multi-Disease Image Dataset.
+                        Used to investigate multi-label retinal disease
+                        classification across 45 disease labels.
+                    </p>
+                </div>
+
+                <div class="dataset-stat-grid">
+
+                    <div class="dataset-stat">
+                        <span>Training images</span>
+                        <strong>1,920</strong>
+                    </div>
+
+                    <div class="dataset-stat">
+                        <span>Validation images</span>
+                        <strong>640</strong>
+                    </div>
+
+                    <div class="dataset-stat">
+                        <span>Testing images</span>
+                        <strong>640</strong>
+                    </div>
+
+                    <div class="dataset-stat">
+                        <span>Input image size</span>
+                        <strong>224 × 224</strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="dataset-note">
+                <i class="bi bi-info-circle"></i>
+                Total: 3,200 images across training, validation and testing
+                splits. Multi-label classification with 45 disease categories.
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- MODEL CONFIGURATIONS -->
+    <section class="home-container home-section" id="models">
+
+        <div class="section-heading">
+            <div class="section-eyebrow">02 / MODEL ARCHITECTURES</div>
+            <p>
+                Two deep learning architectures evaluated using two
+                different loss functions.
+            </p>
+        </div>
+
+        <div class="model-grid">
+
+            <article class="model-card">
+                <div class="model-number">01</div>
+                <i class="bi bi-cpu model-icon"></i>
+                <h3>MobileNetV3</h3>
+                <span class="loss-tag">BCE Loss</span>
+                <p>
+                    Lightweight convolutional neural network trained using
+                    Binary Cross-Entropy loss.
+                </p>
+            </article>
+
+            <article class="model-card">
+                <div class="model-number">02</div>
+                <i class="bi bi-cpu model-icon"></i>
+                <h3>MobileNetV3</h3>
+                <span class="loss-tag">Focal Loss</span>
+                <p>
+                    Lightweight convolutional network trained using Focal
+                    Loss to address class imbalance.
+                </p>
+            </article>
+
+            <article class="model-card">
+                <div class="model-number">03</div>
+                <i class="bi bi-grid-3x3 model-icon"></i>
+                <h3>Swin-Tiny</h3>
+                <span class="loss-tag">BCE Loss</span>
+                <p>
+                    Transformer-based architecture trained using
+                    Binary Cross-Entropy loss.
+                </p>
+            </article>
+
+            <article class="model-card">
+                <div class="model-number">04</div>
+                <i class="bi bi-grid-3x3 model-icon"></i>
+                <h3>Swin-Tiny</h3>
+                <span class="loss-tag">Focal Loss</span>
+                <p>
+                    Transformer architecture trained using Focal Loss
+                    for imbalanced multi-label classification.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- RESEARCH FOCUS -->
+    <section class="home-container home-section" id="research-focus">
+
+        <div class="focus-section">
+
+            <div class="section-heading">
+                <div class="section-eyebrow">03 / RESEARCH FOCUS</div>
+                <p>
+                    Key experimental components investigated in this project.
+                </p>
+            </div>
+
+            <div class="focus-grid">
+
+                <article class="focus-card">
+                    <div class="focus-number">01</div>
+                    <div>
+                        <h3>Multi-label Disease Classification</h3>
+                        <p>
+                            Investigating the prediction of multiple retinal
+                            disease categories from a single fundus image.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-number">02</div>
+                    <div>
+                        <h3>Class Imbalance Handling</h3>
+                        <p>
+                            Comparing BCE and Focal Loss to study their effects
+                            on learning underrepresented disease labels.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-number">03</div>
+                    <div>
+                        <h3>CNN vs Transformer Comparison</h3>
+                        <p>
+                            Evaluating MobileNetV3 and Swin-Tiny to examine
+                            convolutional and transformer-based architectures.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-number">04</div>
+                    <div>
+                        <h3>Prediction Threshold Optimization</h3>
+                        <p>
+                            Comparing a fixed 0.5 threshold with
+                            validation-tuned, label-specific thresholds.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-number">05</div>
+                    <div>
+                        <h3>Explainable Artificial Intelligence</h3>
+                        <p>
+                            Exploring visual explanations for selected model
+                            predictions to support interpretation of image regions.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="focus-card">
+                    <div class="focus-number">06</div>
+                    <div>
+                        <h3>Multi-label Performance Evaluation</h3>
+                        <p>
+                            Assessing model performance using Macro-AUC,
+                            mean Average Precision (mAP), Macro-F1 and Micro-F1.
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FINAL CTA -->
+    <section class="home-container home-cta">
+
+        <div>
+            <div class="section-eyebrow">EXPLORE RETINAAI</div>
+            <h2>Explore the Research Workflow</h2>
+            <p>
+                Analyse retinal fundus images or review the experimental findings.
+            </p>
+        </div>
+
+        <div class="cta-actions">
+            <a href="{{ url_for('predict') }}" class="home-btn home-btn-primary">
+                Image Analysis
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+            <a href="{{ url_for('research') }}" class="home-btn home-btn-secondary">
+                Experimental Insights
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

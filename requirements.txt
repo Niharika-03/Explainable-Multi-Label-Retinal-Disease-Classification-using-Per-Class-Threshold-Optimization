@@ -1,0 +1,9 @@
+
+Flask>=3.0
+numpy>=1.26
+pandas>=2.0
+Pillow>=10.0
+torch
+torchvision
+timm
+matplotlib>=3.8

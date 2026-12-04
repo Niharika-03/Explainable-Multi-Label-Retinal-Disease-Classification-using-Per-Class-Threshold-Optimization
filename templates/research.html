@@ -1,0 +1,1431 @@
+{% extends "base.html" %}
+
+{% block title %}Experimental Insights | RetinaAI{% endblock %}
+
+{% block head %}
+<style>
+    .research-header { margin-bottom: 26px; }
+    .research-header h1 {
+        color: var(--teal-950);
+        font-size: 2rem;
+        font-weight: 800;
+    }
+    .research-header p {
+        color: var(--muted);
+        max-width: 850px;
+    }
+    .research-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+    }
+    .research-card h5 {
+        color: var(--teal-950);
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+    .rq-card {
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--teal-700);
+        border-radius: 14px;
+        padding: 18px 20px;
+        background: #fff;
+        height: 100%;
+    }
+    .rq-label {
+        color: var(--teal-700);
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+    }
+    .rq-card h5 {
+        color: var(--teal-950);
+        font-weight: 800;
+        margin: 5px 0 8px;
+    }
+    .metric-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 17px;
+    }
+    .metric-label {
+        color: var(--muted);
+        font-size: .82rem;
+        font-weight: 650;
+    }
+    .metric-value {
+        color: var(--teal-800);
+        font-size: 1.65rem;
+        font-weight: 800;
+        margin-top: 6px;
+    }
+    .metric-description {
+        color: var(--muted);
+        font-size: .76rem;
+        margin-top: 4px;
+    }
+    .chart-container {
+        position: relative;
+        height: 340px;
+        width: 100%;
+    }
+    .threshold-chart-container {
+        position: relative;
+        height: 420px;
+        width: 100%;
+    }
+    .research-table th {
+        background: #f0f8f6;
+        color: var(--teal-950);
+        white-space: nowrap;
+    }
+    .research-table td,
+    .research-table th {
+        padding: 10px 12px;
+        vertical-align: middle;
+    }
+    .model-tag {
+        display: inline-block;
+        background: #e8f5f2;
+        color: var(--teal-900);
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .research-note {
+        background: #f3f9f8;
+        border-left: 4px solid var(--teal-700);
+        border-radius: 8px;
+        padding: 14px 16px;
+        color: var(--ink);
+        font-size: .88rem;
+    }
+    .category-pill {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-size: .73rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .category-well {
+        background: #e2f5eb;
+        color: #176b3a;
+    }
+    .category-moderate {
+        background: #fff3d8;
+        color: #8a5a00;
+    }
+    .category-low {
+        background: #fde8e7;
+        color: #a83232;
+    }
+    .model-selector {
+        max-width: 390px;
+    }
+    .model-selector label {
+        color: var(--teal-950);
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .small-stat {
+        font-size: .82rem;
+        color: var(--muted);
+    }
+    .table-responsive {
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .research-card { padding: 17px; }
+        .chart-container { height: 300px; }
+        .threshold-chart-container { height: 520px; }
+        .research-header h1 { font-size: 1.65rem; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="research-header">
+        <span class="badge rounded-pill text-bg-light border mb-2">
+            MODEL EVALUATION
+        </span>
+
+        <h1>Experimental Insights</h1>
+
+        <p>
+            This page presents the two research questions of RetinaAI: the effect of imbalance-aware loss on underrepresented diseases (RQ1)
+            and the effect of validation-tuned disease-specific thresholds on macro-F1 (RQ2).
+        </p>
+    </div>
+
+
+    {% if summary %}
+
+    <!-- TWO MAIN RESEARCH QUESTIONS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+            <div class="rq-card">
+                <div class="rq-label">RESEARCH QUESTION 01</div>
+
+                <h5>Class Imbalance Handling</h5>
+
+                <p class="small text-muted mb-0">
+                    Does Focal Loss improve multi-label retinal disease classification,
+                    particularly for underrepresented disease labels, compared with standard BCE Loss?
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="rq-card">
+                <div class="rq-label">RESEARCH QUESTION 02</div>
+
+                <h5>Disease-Specific Threshold Optimization</h5>
+
+                <p class="small text-muted mb-0">
+                    Do validation-tuned, disease-specific thresholds improve macro-F1
+                    compared with a fixed probability threshold of 0.50?
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- CHART DATA -->
+    <div id="researchChartData"
+         hidden
+         data-labels='{{ summary | map(attribute="model") | list | tojson }}'
+         data-losses='{{ summary | map(attribute="loss") | list | tojson }}'
+         data-macro-auc='{{ summary | map(attribute="macro_auc") | list | tojson }}'
+         data-map='{{ summary | map(attribute="map") | list | tojson }}'
+         data-fixed-f1='{{ summary | map(attribute="f1_fixed") | list | tojson }}'
+         data-tuned-f1='{{ summary | map(attribute="f1_tuned") | list | tojson }}'>
+    </div>
+
+    <div id="thresholdData"
+         hidden
+         data-thresholds='{{ threshold_data | tojson }}'>
+    </div>
+
+    <div id="longTailData"
+         hidden
+         data-rows='{{ long_tail.rows | tojson }}'>
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- RQ1: CLASS IMBALANCE HANDLING -->
+    <!-- ================================================= -->
+
+    <section class="research-card">
+
+        <div class="rq-label">
+            RQ1 · CLASS IMBALANCE HANDLING
+        </div>
+
+        <h5>1. Overall Model and Loss Comparison</h5>
+
+        <p class="text-muted small">
+            Compare the two architectures under BCE and Focal Loss.
+            Higher values indicate better performance.
+            The results help assess whether changing the loss function
+            affects overall multi-label performance.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="performanceChart"></canvas>
+        </div>
+
+        <div class="table-responsive mt-3">
+
+            <table class="table table-hover research-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Architecture</th>
+                        <th>Loss</th>
+                        <th>Macro-AUC</th>
+                        <th>mAP</th>
+                        <th>Fixed Macro-F1</th>
+                        <th>Tuned Macro-F1</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in summary %}
+                    <tr>
+                        <td>
+                            <span class="model-tag">
+                                {{ row.model|replace('_', ' ')|title }}
+                            </span>
+                        </td>
+
+                        <td>{{ row.loss|upper }}</td>
+
+                        <td>{{ "%.4f"|format(row.macro_auc) }}</td>
+
+                        <td>{{ "%.4f"|format(row.map) }}</td>
+
+                        <td>{{ "%.4f"|format(row.f1_fixed) }}</td>
+
+                        <td>{{ "%.4f"|format(row.f1_tuned) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- LONG-TAIL DISEASE ANALYSIS -->
+    <section class="research-card">
+
+        <h5>2. Selected Model - Long-Tail Disease Findings</h5>
+
+        <p class="text-muted small">
+            This analysis checks whether the selected model identifies diseases
+            that have fewer positive examples in the training set.
+            The disease groups are descriptive groups based on this dataset's
+            observed support distribution, not clinical rarity categories.
+        </p>
+
+
+        <!-- MODEL SELECTOR -->
+        <form method="GET" action="{{ url_for('research') }}">
+
+            <div class="model-selector">
+
+                <label for="modelSelect">
+                    Select model configuration
+                </label>
+
+                <select class="form-select"
+                        id="modelSelect"
+                        name="model"
+                        onchange="this.form.submit()">
+
+                    {% for key, option in model_options.items() %}
+
+                    <option value="{{ key }}"
+                        {% if selected_model == key %}selected{% endif %}>
+
+                        {{ option.label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </form>
+
+
+        <div class="small-stat mt-2 mb-3">
+            Current model:
+            <strong>{{ model_options[selected_model].label }}</strong>
+        </div>
+
+
+        <!-- DATASET SUPPORT GROUPS -->
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Higher-support labels
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.higher_support_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        32 or more training-positive samples
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Long-tail labels
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.long_tail_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        1–28 training-positive samples
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Unseen during training
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.unseen_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        Zero training-positive samples
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- LONG-TAIL PERFORMANCE SUMMARY -->
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Well-performing long-tail
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.well_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        Test F1 ≥ 0.50
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Moderate
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.moderate_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        0.30 ≤ test F1 < 0.50
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="metric-card">
+
+                    <div class="metric-label">
+                        Low-performing
+                    </div>
+
+                    <div class="metric-value">
+                        {{ long_tail.low_count }}
+                    </div>
+
+                    <div class="metric-description">
+                        Test F1 < 0.30
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- EXPLANATION -->
+        <div class="research-note mb-3">
+
+            <strong>Interpretation:</strong>
+
+             Swin-Tiny + Focal achieved good performance on two underrepresented
+             diseases, AH (F1 = 0.667) and CRVO (F1 = 0.615), while 18 other
+             eligible long-tail diseases showed low performance. This indicates
+             that Focal Loss improves overall Swin-Tiny performance, but its
+             benefits are not consistent across all underrepresented diseases.
+
+            <div class="small-stat mt-2">
+
+                Eligible long-tail labels:
+                <strong>{{ long_tail.eligible_count }}</strong>
+
+                &nbsp;·&nbsp;
+
+                Long-tail labels with zero test positives:
+                <strong>{{ long_tail.zero_test_count }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- DISEASE LEVEL TABLE -->
+        {% if long_tail.message %}
+
+            <div class="alert alert-warning mb-0">
+                {{ long_tail.message }}
+            </div>
+
+        {% elif long_tail.rows %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover research-table mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Disease</th>
+                            <th>Train positives</th>
+                            <th>Test positives</th>
+                            <th>Fixed F1</th>
+                            <th>Tuned precision</th>
+                            <th>Tuned recall</th>
+                            <th>Tuned F1</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in long_tail.rows %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ row.disease }}</strong>
+                            </td>
+
+                            <td>{{ row.train_support }}</td>
+
+                            <td>{{ row.test_support }}</td>
+
+                            <td>
+                                {% if row.fixed_f1 is not none %}
+                                    {{ "%.3f"|format(row.fixed_f1) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.precision is not none %}
+                                    {{ "%.3f"|format(row.precision) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.recall is not none %}
+                                    {{ "%.3f"|format(row.recall) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ "%.3f"|format(row.f1) }}
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                {% if row.category == "Well-performing" %}
+
+                                    <span class="category-pill category-well">
+                                        Well-performing
+                                    </span>
+
+                                {% elif row.category == "Moderate" %}
+
+                                    <span class="category-pill category-moderate">
+                                        Moderate
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="category-pill category-low">
+                                        Low-performing
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+
+    <!-- ================================================= -->
+    <!-- RQ2: THRESHOLD OPTIMIZATION -->
+    <!-- ================================================= -->
+
+    <section class="research-card">
+
+        <div class="rq-label">
+            RQ2 · DISEASE-SPECIFIC THRESHOLD OPTIMIZATION
+        </div>
+
+        <h5>3. Fixed 0.50 vs Validation-Tuned Macro-F1</h5>
+
+        <p class="text-muted small">
+            This is the direct comparison for RQ2.
+            The fixed strategy uses 0.50 for every disease.
+            The tuned strategy uses the disease-specific thresholds
+            selected on validation data.
+            Both reported Macro-F1 values are evaluated on the test set.
+        </p>
+
+
+        {% if selected_summary %}
+
+            {% set delta = selected_summary.f1_tuned - selected_summary.f1_fixed %}
+
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Fixed threshold Macro-F1
+                        </div>
+
+                        <div class="metric-value">
+                            {{ "%.4f"|format(selected_summary.f1_fixed) }}
+                        </div>
+
+                        <div class="metric-description">
+                            Same 0.50 cutoff for all 45 labels
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Validation-tuned Macro-F1
+                        </div>
+
+                        <div class="metric-value">
+                            {{ "%.4f"|format(selected_summary.f1_tuned) }}
+                        </div>
+
+                        <div class="metric-description">
+                            Individual validation-selected cutoff per label
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Macro-F1 change
+                        </div>
+
+                        <div class="metric-value">
+                            {{ "%+.4f"|format(delta) }}
+                        </div>
+
+                        <div class="metric-description">
+
+                            {% if delta > 0 %}
+                                Improvement
+                            {% elif delta < 0 %}
+                                Decrease
+                            {% else %}
+                                No change
+                            {% endif %}
+
+                            after tuning
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-warning">
+                The selected model's Macro-F1 values could not be matched
+                in the global summary file.
+            </div>
+
+        {% endif %}
+
+
+        <div class="chart-container">
+            <canvas id="thresholdComparisonChart"></canvas>
+        </div>
+
+
+        <div class="research-note mt-3">
+
+            <strong>Interpretation:</strong>
+
+            Validation tuning improves RQ2 only when the tuned test Macro-F1
+            is higher than the fixed-threshold test Macro-F1.
+            A change in threshold does not guarantee an improvement;
+            it changes the precision–recall trade-off.
+
+        </div>
+
+    </section>
+
+
+
+    <!-- DISEASE-SPECIFIC THRESHOLD DISTRIBUTION -->
+    <section class="research-card">
+
+        <h5>4. Disease-Specific Threshold Distribution</h5>
+
+        <p class="text-muted small">
+            Each bar shows the tuned threshold for one disease in the selected model.
+            The dashed reference line represents the fixed threshold of 0.50.
+        </p>
+
+
+        {% if threshold_stats %}
+
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Below 0.50
+                        </div>
+
+                        <div class="metric-value">
+                            {{ threshold_stats.lower_count }}
+                        </div>
+
+                        <div class="metric-description">
+                            Lower decision cutoff
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Equal to 0.50
+                        </div>
+
+                        <div class="metric-value">
+                            {{ threshold_stats.equal_count }}
+                        </div>
+
+                        <div class="metric-description">
+                            Same as fixed cutoff
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <div class="metric-card">
+
+                        <div class="metric-label">
+                            Above 0.50
+                        </div>
+
+                        <div class="metric-value">
+                            {{ threshold_stats.higher_count }}
+                        </div>
+
+                        <div class="metric-description">
+                            Higher decision cutoff
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <p class="small-stat">
+
+                Min:
+                <strong>{{ "%.3f"|format(threshold_stats.minimum) }}</strong>
+
+                &nbsp;·&nbsp;
+
+                Max:
+                <strong>{{ "%.3f"|format(threshold_stats.maximum) }}</strong>
+
+                &nbsp;·&nbsp;
+
+                Mean:
+                <strong>{{ "%.3f"|format(threshold_stats.mean) }}</strong>
+
+                &nbsp;·&nbsp;
+
+                Median:
+                <strong>{{ "%.3f"|format(threshold_stats.median) }}</strong>
+
+            </p>
+
+
+            <div class="threshold-chart-container">
+                <canvas id="thresholdDistributionChart"></canvas>
+            </div>
+
+
+            <p class="small text-muted mt-3 mb-0">
+                Thresholds were optimized using validation data and then applied unchanged
+                to the independent test set. Test labels were not used to select thresholds.
+            </p>
+
+
+        {% else %}
+
+            <div class="alert alert-warning mb-0">
+
+                Thresholds could not be loaded for this model.
+
+                {% if threshold_error %}
+                    <br>
+                    <small>{{ threshold_error }}</small>
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+
+    <!-- FINAL RESEARCH INTERPRETATION -->
+<section class="research-card">
+
+    <h5>Overall Research Interpretation</h5>
+
+    <ul class="mb-0 ps-3">
+
+        <li class="mb-2">
+            <strong>Best Overall Model:</strong>
+            Swin-Tiny + Focal achieved the highest Macro-AUC (0.8779),
+            mAP (0.3487), and fixed-threshold Macro-F1 (0.2485).
+        </li>
+
+        <li class="mb-2">
+            <strong>Class Imbalance Handling (RQ1):</strong>
+            Focal Loss improved several overall performance metrics
+            for Swin-Tiny, while its effectiveness varied across
+            individual disease labels.
+        </li>
+
+        <li>
+            <strong>Threshold Optimization (RQ2):</strong>
+            Validation-tuned thresholds improved Macro-F1 for all
+            four configurations. For Swin-Tiny + Focal, Macro-F1
+            increased from 0.2485 to 0.2926.
+        </li>
+
+        <li>Combining imbalance-aware learning with validation-based threshold optimization 
+            improved the experimental performance of the multi-label retinal disease classification system, 
+            although performance remains variable across individual diseases.
+        </li>
+
+    </ul>
+
+</section>
+
+
+    {% else %}
+
+    <div class="research-card text-center py-5">
+
+        <h5>No Experimental Results Available</h5>
+
+        <p class="text-muted">
+            Check that
+            <code>outputs/global_summary_results.csv</code>
+            exists and contains the expected columns.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+
+{% block scripts %}
+
+{% if summary %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+
+    // Read chart data from Flask/Jinja
+    function readData(id, key, fallback) {
+
+        const element = document.getElementById(id);
+
+        if (!element) return fallback;
+
+        try {
+            return JSON.parse(element.dataset[key] || "null") ?? fallback;
+        }
+        catch (error) {
+            console.error("Invalid chart data:", error);
+            return fallback;
+        }
+
+    }
+
+
+    const labels = readData(
+        "researchChartData",
+        "labels",
+        []
+    );
+
+    const losses = readData(
+        "researchChartData",
+        "losses",
+        []
+    );
+
+    const macroAuc = readData(
+        "researchChartData",
+        "macroAuc",
+        []
+    );
+
+    const meanAP = readData(
+        "researchChartData",
+        "map",
+        []
+    );
+
+    const fixedF1 = readData(
+        "researchChartData",
+        "fixedF1",
+        []
+    );
+
+    const tunedF1 = readData(
+        "researchChartData",
+        "tunedF1",
+        []
+    );
+
+    const thresholds = readData(
+        "thresholdData",
+        "thresholds",
+        []
+    );
+
+
+    const colors = {
+        bce: "#0f766e",
+        focal: "#f59e0b",
+        fixed: "#64748b",
+        tuned: "#0f766e",
+        grid: "#e5efed"
+    };
+
+
+    // Model names with loss labels
+    const modelLabels = labels.map((model, i) => {
+
+        const name = String(model)
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, c => c.toUpperCase());
+
+        return name + " / " + String(losses[i] || "").toUpperCase();
+
+    });
+
+
+    // Common chart settings
+    const commonOptions = {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: "bottom"
+            }
+        },
+
+        scales: {
+
+            y: {
+                beginAtZero: true,
+                max: 1,
+                grid: {
+                    color: colors.grid
+                }
+            },
+
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+
+        }
+
+    };
+
+
+    // ============================================
+    // CHART 1: OVERALL MODEL PERFORMANCE
+    // ============================================
+
+    const performanceCanvas =
+        document.getElementById("performanceChart");
+
+    if (performanceCanvas) {
+
+        new Chart(performanceCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: modelLabels,
+
+                datasets: [
+
+                    {
+                        label: "Macro-AUC",
+                        data: macroAuc,
+                        backgroundColor: "#0f766e"
+                    },
+
+                    {
+                        label: "mAP",
+                        data: meanAP,
+                        backgroundColor: "#5eead4"
+                    },
+
+                    {
+                        label: "Fixed Macro-F1",
+                        data: fixedF1,
+                        backgroundColor: "#64748b"
+                    },
+
+                    {
+                        label: "Tuned Macro-F1",
+                        data: tunedF1,
+                        backgroundColor: "#f59e0b"
+                    }
+
+                ]
+
+            },
+
+            options: commonOptions
+
+        });
+
+    }
+
+
+
+    
+    // ============================================
+    // CHART 2: FIXED VS TUNED THRESHOLD COMPARISON
+    // ============================================
+
+    const comparisonCanvas =
+        document.getElementById("thresholdComparisonChart");
+
+    if (comparisonCanvas) {
+
+        const comparisonValues = [
+            ...fixedF1,
+            ...tunedF1
+        ].filter(value => Number.isFinite(Number(value)));
+
+        // Set a focused Y-axis range based on the actual F1 values.
+        const maxValue = Math.max(...comparisonValues, 0.30);
+        const yAxisMax = Math.ceil((maxValue + 0.03) / 0.05) * 0.05;
+
+        new Chart(comparisonCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: modelLabels,
+
+                datasets: [
+
+                    {
+                        label: "Fixed 0.50 Macro-F1",
+                        data: fixedF1,
+                        backgroundColor: "#64748b",
+                        borderRadius: 5,
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.65
+                    },
+
+                    {
+                        label: "Validation-tuned Macro-F1",
+                        data: tunedF1,
+                        backgroundColor: "#0f766e",
+                        borderRadius: 5,
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.65
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ": " +
+                                    Number(context.raw).toFixed(4);
+                            }
+                        }
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+                        min: 0,
+                        max: yAxisMax,
+
+                        ticks: {
+                            stepSize: 0.05,
+                            callback: function(value) {
+                                return Number(value).toFixed(2);
+                            }
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Macro-F1"
+                        },
+
+                        grid: {
+                            color: colors.grid
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+                            maxRotation: 0,
+                            minRotation: 0
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+
+    // ============================================
+    // CHART 3: DISEASE-SPECIFIC THRESHOLD DISTRIBUTION
+    // ============================================
+
+    const thresholdCanvas =
+        document.getElementById("thresholdDistributionChart");
+
+
+    if (thresholdCanvas && thresholds.length) {
+
+        const sorted = [...thresholds].sort(
+            (a, b) => a.tuned_threshold - b.tuned_threshold
+        );
+
+
+        new Chart(thresholdCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: sorted.map(row => row.disease),
+
+                datasets: [
+
+                    {
+
+                        label: "Validation-tuned threshold",
+
+                        data: sorted.map(
+                            row => row.tuned_threshold
+                        ),
+
+                        backgroundColor: sorted.map(row => {
+
+                            if (row.tuned_threshold < 0.5) {
+                                return "#5eead4";
+                            }
+
+                            if (row.tuned_threshold > 0.5) {
+                                return "#f59e0b";
+                            }
+
+                            return "#0f766e";
+
+                        }),
+
+                        borderRadius: 4
+
+                    }
+
+                ]
+
+            },
+
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: context =>
+                                "Threshold: " +
+                                Number(context.raw).toFixed(3)
+
+                        }
+
+                    },
+
+                    annotation: {}
+
+                },
+
+
+                scales: {
+
+                    y: {
+
+                        min: 0,
+                        max: 1,
+
+                        title: {
+
+                            display: true,
+                            text: "Probability threshold"
+
+                        },
+
+                        grid: {
+                            color: colors.grid
+                        }
+
+                    },
+
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+
+                            autoSkip: false,
+
+                            maxRotation: 90,
+
+                            minRotation: 60,
+
+                            font: {
+                                size: 9
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+
+            // Fixed 0.50 reference line
+            plugins: [
+
+                {
+
+                    id: "fixedThresholdLine",
+
+                    afterDraw(chart) {
+
+                        const yScale = chart.scales.y;
+
+                        const ctx = chart.ctx;
+
+                        const y = yScale.getPixelForValue(0.5);
+
+
+                        ctx.save();
+
+                        ctx.strokeStyle = "#334155";
+
+                        ctx.lineWidth = 2;
+
+                        ctx.setLineDash([7, 5]);
+
+                        ctx.beginPath();
+
+                        ctx.moveTo(chart.chartArea.left, y);
+
+                        ctx.lineTo(chart.chartArea.right, y);
+
+                        ctx.stroke();
+
+
+                        ctx.fillStyle = "#334155";
+
+                        ctx.font = "11px sans-serif";
+
+                        ctx.fillText(
+                            "Fixed threshold 0.50",
+                            chart.chartArea.left + 6,
+                            y - 7
+                        );
+
+                        ctx.restore();
+
+                    }
+
+                }
+
+            ]
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endif %}
+
+{% endblock %}

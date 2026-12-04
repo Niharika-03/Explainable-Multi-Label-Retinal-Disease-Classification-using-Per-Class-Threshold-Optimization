@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}RetinaAI | Workspace{% endblock %}
+
+{% block content %}
+
+<section class="workspace-header">
+
+    <span class="section-kicker">
+        RETINAAI WORKSPACE
+    </span>
+
+    <h1 class="page-title">
+        Your research workspace
+    </h1>
+
+    <p class="page-subtitle">
+        Access retinal image analysis, compare trained deep learning
+        models and explore experimental performance results.
+    </p>
+
+</section>
+
+
+<section class="workspace-grid">
+
+    <div class="row g-4">
+
+        <!-- IMAGE ANALYSIS -->
+        <div class="col-lg-4">
+
+            <a href="{{ url_for('predict') }}"
+               class="workspace-card">
+
+                <div class="workspace-card-icon">
+                    <i class="bi bi-image"></i>
+                </div>
+
+                <span class="section-kicker">
+                    MODULE 01
+                </span>
+
+                <h2>Image Analysis</h2>
+
+                <p>
+                    Upload a retinal fundus image and view
+                    disease-wise predictions from your selected
+                    trained model.
+                </p>
+
+                <span class="workspace-link">
+                    Open image analysis
+                    <i class="bi bi-arrow-right"></i>
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- MODEL COMPARISON -->
+        <div class="col-lg-4">
+
+            <a href="{{ url_for('predict') }}#comparisonForm"
+               class="workspace-card">
+
+                <div class="workspace-card-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <span class="section-kicker">
+                    MODULE 02
+                </span>
+
+                <h2>Four-model Comparison</h2>
+
+                <p>
+                    Evaluate MobileNetV3 and Swin-Tiny
+                    configurations using BCE and Focal
+                    loss on the same retinal image.
+                </p>
+
+                <span class="workspace-link">
+                    Compare models
+                    <i class="bi bi-arrow-right"></i>
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- RESEARCH -->
+        <div class="col-lg-4">
+
+            <a href="{{ url_for('research') }}"
+               class="workspace-card">
+
+                <div class="workspace-card-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <span class="section-kicker">
+                    MODULE 03
+                </span>
+
+                <h2>Experimental Insights</h2>
+
+                <p>
+                    Review model performance metrics,
+                    research charts, comparative findings
+                    and experimental observations.
+                </p>
+
+                <span class="workspace-link">
+                    Explore research
+                    <i class="bi bi-arrow-right"></i>
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="workspace-information">
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <div class="workspace-info-card">
+
+                <i class="bi bi-cpu"></i>
+
+                <div>
+                    <strong>4</strong>
+                    <span>Trained configurations</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="workspace-info-card">
+
+                <i class="bi bi-tags"></i>
+
+                <div>
+                    <strong>45</strong>
+                    <span>Disease labels</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="workspace-info-card">
+
+                <i class="bi bi-eye"></i>
+
+                <div>
+                    <strong>AI</strong>
+                    <span>Retinal image research</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
