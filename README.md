@@ -26,3 +26,7 @@ An end-to-end deep learning and Explainable AI (XAI) pipeline for multi-label cl
 1. Install dependencies:
    ```bash
    pip install -r requirements.txt
+2. Update dataset paths in config.yaml.
+Run the web application:
+```bash
+python app.py
