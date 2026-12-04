@@ -1,0 +1,9 @@
+num_classes: 45
+img_size: 224
+batch_size: 8
+epochs: 5
+lr: 0.0001
+data_dir: "data/"
+train_csv: "data/Training_Set/RFMiD_Training_Labels.csv"
+val_csv: "data/Evaluation_Set/RFMiD_Validation_Labels.csv"
+test_csv: "data/Test_Set/RFMiD_Testing_Labels.csv"
